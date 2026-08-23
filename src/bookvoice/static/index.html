@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BookVoice</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/progress.css">
+  <link rel="stylesheet" href="/static/production.css">
+</head>
+<body>
+  <header><h1>BookVoice</h1><span id="health">локальный P0</span></header>
+  <main>
+    <aside>
+      <form id="upload"><label class="upload">Импортировать книгу<input type="file" name="file" accept=".txt,.fb2,.epub,.rtf"></label></form>
+      <h2>Книги</h2><nav id="projects"></nav>
+    </aside>
+    <section id="empty"><h2>Начните с книги</h2><p>Импортируйте EPUB, FB2, TXT или RTF. Оглавление будет пропущено, текст сохранён по сегментам.</p></section>
+    <section id="workspace" hidden>
+      <div class="book-head"><div><small id="meta"></small><h2 id="title"></h2></div><button id="analyze">Повторить анализ</button></div>
+      <div class="tabs"><button data-tab="characters" class="active">Персонажи и голоса</button><button data-tab="script">Сценарий</button></div>
+      <section id="characters-panel"><p class="hint">Для подбора голоса сначала выберите репрезентативную фразу персонажа, затем создайте одинаковые аудиопробы.</p><details class="models"><summary>TTS-модели и акцентор</summary><div id="backends"></div></details><div id="characters"></div></section>
+      <section id="script-panel" hidden>
+        <div class="filters"><select id="kind"><option value="">Все фрагменты</option><option value="dialogue">Реплики</option><option value="narration">Рассказчик</option></select><select id="language"><option value="">Все языки</option><option>ru</option><option>en</option><option>mixed</option></select><label><input id="uncertain" type="checkbox"> Только требующие проверки</label><button id="test-scene">Тестовая сцена</button></div>
+        <section class="production-controls">
+          <h3>Озвучка глав</h3>
+          <div class="production-row">
+            <label>Объём<select id="chapter-scope"><option value="one">Одна глава</option><option value="range">Диапазон глав</option><option value="all" selected>Вся книга</option></select></label>
+            <label>Режим голосов<select id="voice-mode"><option value="cast">Многоголосая озвучка</option><option value="narrator">Один голос рассказчика</option></select></label>
+            <label>С главы<select id="chapter-start"></select></label>
+            <label id="chapter-end-label">По главу<select id="chapter-end"></select></label>
+            <div id="synthesis-devices" class="engine-devices"></div>
+          </div>
+          <div class="production-actions"><label>Движок для проверки<select id="benchmark-engine"></select></label><button id="benchmark-device">Проверить на отрезке</button><button id="render">Начать озвучку</button></div>
+          <div id="benchmark-result" hidden><span></span><audio controls></audio></div>
+        </section>
+        <section id="synthesis-progress" hidden><div><strong id="synthesis-title">Озвучка</strong><span id="synthesis-percent">0%</span></div><progress id="synthesis-bar" value="0" max="1"></progress><p id="synthesis-status">Подготовка очереди…</p><pre id="synthesis-errors" hidden></pre></section>
+        <section id="rendered-results"><div class="result-head"><h3>Результаты озвучки</h3><span id="result-count">Нет готовых сегментов</span></div><select id="result-track"><option value="">Выберите готовый сегмент…</option></select><p id="result-text"></p><audio id="result-player" controls></audio><div class="result-controls"><button id="result-prev">Предыдущий</button><button id="result-sequence">Слушать подряд</button><button id="result-next">Следующий</button></div></section>
+        <section id="final-result"><h3>Итоговая аудиокнига</h3><div class="final-actions"><button id="assemble-book">Склеить готовые главы</button><label>MP3<select id="mp3-bitrate"><option value="96">96 кбит/с</option><option value="128" selected>128 кбит/с</option><option value="192">192 кбит/с</option></select></label><button id="export-mp3">Создать MP3</button><span id="assembly-status"></span></div><div id="final-audio"><p class="hint">Файл появится после сборки всех глав.</p></div></section>
+        <section id="chapter-results"><h3>Склеенные главы</h3><div id="chapter-audio-list"><p class="hint">Глава появится здесь после завершения всех её сегментов.</p></div></section>
+        <div id="scene-review" hidden><h3>Проверка тестовой сцены</h3><strong>Склеенная сцена</strong><audio id="scene-merged" controls></audio><details><summary>Отдельные фрагменты</summary><div id="scene-audio"></div></details><button id="approve-scene">Утвердить сцену</button></div>
+        <div id="segments"></div>
+      </section>
+    </section>
+  </main>
+  <template id="segment-template"><article class="segment"><div class="badge"></div><textarea class="text"></textarea><div class="row"><select class="speaker"></select><select class="lang"><option>ru</option><option>en</option><option>es</option><option>zh</option><option>mixed</option></select><span class="reason"></span><button class="save">Сохранить</button></div></article></template>
+  <template id="character-template"><article class="character"><div class="character-title"><div><h3 class="character-name"></h3><small class="character-meta"></small></div><span class="voice-state"></span></div><label>Язык предозвучки<select class="phrase-language"><option value="ru">Русский</option><option value="en">English</option><option value="es">Español</option><option value="zh">中文</option></select></label><label>Тестовая фраза<select class="phrase-source"><option value="">Выбрать из реплик…</option><option value="manual">Ввести вручную</option></select></label><textarea class="phrase" placeholder="Фраза для сравнения голосов"></textarea><form class="character-reference"><strong>Клонировать голос для этого персонажа (Qwen/XTTS)</strong><input type="file" name="file" accept=".wav,.flac,.mp3" required><label><input type="checkbox" name="consent" required> Подтверждаю право на использование голоса</label><button>Добавить референс</button><small class="reference-state"></small></form><div class="voice-list"></div><button class="preview">Создать предозвучку</button><div class="preview-progress" hidden><progress></progress><span>Подготовка модели…</span></div><div class="previews"></div></article></template>
+  <script src="/static/app.js?v=20260809-6"></script>
+</body>
+</html>

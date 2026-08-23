@@ -1,0 +1,39 @@
+# macOS
+.DS_Store
+._*
+
+# Python bytecode and tooling
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments and local configuration
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Packaging
+dist/
+build/
+*.egg-info/
+
+# BookVoice runtime data: imported books, voice references, model weights,
+# generated audio, logs, cache and the local job database.
+data/
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*~
+
+# Local macOS application bundles
+*.app/
